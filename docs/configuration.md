@@ -11,6 +11,7 @@ The on/off settings and the theme can also be changed from inside stcli with
 {
   "auto_update": true,
   "crash_reports": "ask",
+  "telemetry": "on",
   "commands": {
     "allow": ["nv show", "show tech-support"],
     "ask":   ["dmesg"],
@@ -52,6 +53,11 @@ The on/off settings and the theme can also be changed from inside stcli with
 `ask` (the default) offers each crash report in a dialog, `always` sends them
 without asking, and `off` never saves or offers one. Choosing **Always send** in
 the dialog sets `always`.
+
+## `telemetry`
+
+`"off"` stops connection reports: when the link to the agent drops, stcli
+otherwise reports the cause, timings and retry count, nothing else.
 
 ## `commands`
 

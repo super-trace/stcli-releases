@@ -41,7 +41,8 @@ runs one session; run another stcli for a second.
 | `STCLI_DEBUG` / `STCLI_THEME` | Same as the flags. `GLAMOUR_STYLE` is honored too. |
 | `NO_COLOR` | Set to anything to make the `auto` theme `mono`. An explicit theme still wins. |
 | `STCLI_NO_AUTO_UPDATE` | Set to anything to stop background updates. |
-| `STCLI_NO_CRASH_REPORTS` | Set to anything to turn crash reports off; stcli then never saves or offers one. `DO_NOT_TRACK` does the same. |
+| `STCLI_NO_CRASH_REPORTS` | Set to anything to turn crash reports off; stcli then never saves or offers one. |
+| `DO_NOT_TRACK` | Set to anything to turn off crash reports and connection reports. |
 | `STCLI_SSH_PASSWORD` | Answer SSH password prompts with this value. Lab use only; passphrases still prompt. |
 | `STCLI_SKIP_SSH_CONFIG` | Set to anything to ignore `~/.ssh/config`. |
 | `XDG_CONFIG_HOME` | Moves `~/.config/stcli` when set to an absolute path. |
@@ -51,11 +52,12 @@ runs one session; run another stcli for a second.
 | Command | Alias | Description |
 | --- | --- | --- |
 | `/connect [target]` | `/c` | Dial target into this session; without one, redial. |
-| `/add <target>` | | Add a device to this session. Up to 8 per session. |
+| `/add <target>` | | Add a device to this session. Up to 8 open at once; closed devices do not count. |
 | `/new [target]` | `/n` | Start a fresh session with no devices, then dial target. |
 | `/clear` | | Start a fresh conversation, keeping this session's devices. |
 | `/disconnect [label]` | | Close one device. |
 | `/sessions [n\|id]` | | List past sessions and resume one. |
+| `/upload <path>` | | Send a file with your next message. See [Uploads](#uploads). |
 | `/mcp [list\|add\|remove]` | | Manage MCP servers. See [MCP servers](#mcp-servers). |
 | `/netbox [connect\|disconnect]` | | Show, connect or disconnect NetBox. See [NetBox](#netbox). |
 | `/skills` | | List your saved skills: `enter` shows one, `d` deletes it after a `y`. |
@@ -95,6 +97,7 @@ and saves it at once, and `esc` closes the dialog and says what changed.
 | `ui.ascii`, `ui.screen_reader` | `off`, `on` | When stcli restarts |
 | `auto_update` | `on`, `off` | When stcli restarts |
 | `crash_reports` | `ask`, `always`, `off` | When stcli restarts |
+| `telemetry` | `on`, `off` | When stcli restarts |
 
 Changes are saved to `config.json`, next to whatever else it holds. Key
 bindings, colors, command rules and MCP servers are not in `/config`;
@@ -116,6 +119,26 @@ copying?" or "turn copy on select off". It has two tools for this:
 - **Set a setting** changes one of the settings above. It opens the usual
   approval dialog every time, and it cannot change anything `/config` does not
   list.
+
+## Uploads
+
+Drop files onto the terminal, or type `/upload <path>`, to send them with your
+next message. `ctrl+v` attaches an image from the clipboard, and a long paste
+is attached as a file instead of filling the input. Each file shows as a chip
+above the input with its progress, then its size; `backspace` on an empty input
+removes the last one. Files you sent come back when you resume the session.
+
+| Kind | Extensions |
+| --- | --- |
+| Images | `png`, `jpg`, `jpeg`, `webp`, `gif` |
+| Documents | `pdf` |
+| Spreadsheets | `xlsx`, `csv` |
+| Text | `txt`, `log`, `conf`, `cfg`, `json`, `yaml`, `yml` |
+
+A file can be up to 20 MB, a PDF up to 10 MB and 100 pages, and a message can
+carry up to 10 files. A session takes at most 20 files and 20 MB in all. Save
+`.xls` sheets as `.xlsx` and export HEIC photos as JPEG first. File contents
+are sent as they are: they are not redacted.
 
 ## MCP servers
 
