@@ -151,13 +151,21 @@ Connect your NetBox and the agent can read it and propose changes.
 | Command | Description |
 | --- | --- |
 | `/netbox` | Show the NetBox URL and whether it is connected. |
-| `/netbox connect [url] [--save]` | Ask for the API token with a masked prompt, check it, and connect. Without a URL, the saved one or a prompt. |
+| `/netbox connect [url] [--save] [--insecure]` | Ask for the API token with a masked prompt, check it, and connect. Without a URL, the saved one or a prompt. `--insecure` skips TLS certificate verification. |
 | `/netbox disconnect` | Disconnect and remove NetBox from `config.json`. |
 
 The URL is saved to `config.json`; the token stays in memory unless you pass
 `--save`. Reads run without asking. A change arrives as one changeset: stcli
 looks up the objects it touches, a dialog shows the creates, updates and
 deletes, and nothing is written until you press `y`.
+
+If your NetBox uses a self-signed certificate or one from an internal CA that
+this machine does not trust, connecting fails and says so. Trusting the CA on
+this machine is the better fix. Otherwise, `/netbox connect --insecure` skips
+certificate verification and saves that choice with the URL; connecting to a
+URL typed without `--insecure` verifies again. With verification off, anyone
+who can intercept the connection can read your API token, so `/netbox` shows
+"certificate not verified" while it is on.
 
 ## Keys
 
