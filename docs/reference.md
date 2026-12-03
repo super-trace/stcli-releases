@@ -161,11 +161,11 @@ deletes, and nothing is written until you press `y`.
 
 If your NetBox uses a self-signed certificate or one from an internal CA that
 this machine does not trust, connecting fails and says so. Trusting the CA on
-this machine is the better fix. Otherwise, `/netbox connect --insecure` skips
-certificate verification and saves that choice with the URL; connecting to a
+this machine is the better fix. Otherwise, `/netbox connect --insecure` (https
+URLs only) skips certificate verification and saves that choice with the URL; connecting to a
 URL typed without `--insecure` verifies again. With verification off, anyone
-who can intercept the connection can read your API token, so `/netbox` shows
-"certificate not verified" while it is on.
+who can intercept the connection can read your API token, so the token prompt
+and `/netbox` show "certificate not verified" while it is on.
 
 ## Keys
 
