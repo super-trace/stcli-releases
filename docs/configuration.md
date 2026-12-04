@@ -95,7 +95,9 @@ you; see [reference.md](reference.md#mcp-servers).
 Your NetBox: `url` is required and must be `http` or `https`. `token` is the
 API token, kept here only when you connect with `/netbox connect --save`;
 otherwise stcli asks for it each time. The same `chmod 600` advice as for `mcp`
-applies. `/netbox connect` and `/netbox disconnect` edit this block for you; see
+applies. `insecure_skip_verify: true` skips TLS certificate verification, for an https
+NetBox whose certificate this machine does not trust; prefer trusting its CA.
+`/netbox connect` and `/netbox disconnect` edit this block for you; see
 [reference.md](reference.md#netbox).
 
 ## `keys`
