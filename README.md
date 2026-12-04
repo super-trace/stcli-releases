@@ -27,6 +27,9 @@ changes.
   the stack trace, the Go runtime's own error message, the version, OS and
   architecture; never a hostname, command, device output or credential. Set
   `STCLI_NO_CRASH_REPORTS=1` or `DO_NOT_TRACK=1` to turn them off.
+- **Connection reports carry no personal data either.** When the link to the
+  agent drops, stcli reports why: the cause, timings and retry count. Turn it
+  off with `telemetry` set to `off`, or `DO_NOT_TRACK=1`.
 
 ## Supported platforms
 
@@ -38,8 +41,10 @@ Anything else still connects and runs under the strictest table.
 | Juniper Junos           | Staged on the device, reviewed as a diff |
 | Arista EOS              | Staged on the device, reviewed as a diff |
 | Nokia SR Linux          | Staged on the device, reviewed as a diff |
+| Cisco IOS-XR            | Staged on the device, reviewed as a diff |
 | Cisco IOS-XE            | One approved batch                       |
 | Cisco NX-OS             | One approved batch                       |
+| Cisco ASA               | One approved batch                       |
 | Ciena SAOS 10           | One approved batch                       |
 | SONiC                   | One approved batch                       |
 | Fortinet FortiOS        | One approved batch                       |
@@ -134,6 +139,7 @@ shows the same.
 | `/new`, `/clear` | `/new` starts a fresh session with no devices; `/clear` starts a fresh conversation and keeps them. |
 | `/sessions` | List past sessions and resume one. |
 | `!show bgp summary` | Run a command yourself, no agent turn. `!edge1 cmd` with several devices. |
+| `/upload <path>` | Send a file with your next message. Dropping a file onto the terminal or `ctrl+v` on an image does the same. |
 | `esc` | Interrupt the turn. `ctrl+c` twice quits. |
 
 ## Approvals
@@ -170,7 +176,7 @@ then opens a dialog with the block on a Config tab and the device's diff on a
 Diff tab: `tab` switches, `y` commits, `n` aborts the session so nothing lands.
 A block holds configuration statements only; a line that would commit, save or
 run a command on its own is refused before anything is sent. On Arista EOS,
-Junos and Nokia SR Linux; other platforms keep the one-command dialog.
+Cisco IOS-XR, Junos and Nokia SR Linux; other platforms keep the one-command dialog.
 
 ## Configuration
 
@@ -183,8 +189,11 @@ for a documented subset. Both are in [docs/configuration.md](docs/configuration.
 
 - **Several devices, one conversation.** `stcli core1 core2` dials both into
   one session; `/add edge1` joins another so the agent can compare across them.
-  Up to 8 per session. When the session already holds a device, the agent asks
-  before it connects another: `enter` connects, `esc` declines.
+  Up to 8 open at once; the agent closes each device when it is done with it,
+  so a session can work through more. When the session already holds a device,
+  the agent asks before it connects another: `enter` connects, `esc` declines.
+- **Show, don't type.** Send a screenshot, a device list spreadsheet or a vendor
+  PDF with your question; see [Uploads](docs/reference.md#uploads).
 - **Keep typing.** Messages sent during a turn queue up; `ctrl+enter` jumps the
   queue.
 - **Resume by prefix.** `stcli --resume 7f3a` is enough when the prefix is
