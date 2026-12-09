@@ -31,7 +31,7 @@ runs one session; run another stcli for a second.
 | `--theme NAME` | `auto`, `dark`, `light` or `mono`. |
 | `-J HOSTS` | Reach each SSH target through these jump hosts, as `ssh -J`. Each host is looked up in `~/.ssh/config`, and the list replaces the target's own `ProxyJump`. Not with `--resume` or a pod target. |
 | `-i KEY` | Offer this private key to each SSH target before the ones from `~/.ssh/config`, as `ssh -i`. Not with `--resume` or a pod target. |
-| `--debug` | Error detail in the TUI, plus `stcli-debug.log` in the working directory. |
+| `--debug` | Error detail in the TUI, plus `stcli-debug.log` in the state directory. |
 
 ## Environment
 
@@ -46,6 +46,7 @@ runs one session; run another stcli for a second.
 | `STCLI_SSH_PASSWORD` | Answer SSH password prompts with this value. Lab use only; passphrases still prompt. |
 | `STCLI_SKIP_SSH_CONFIG` | Set to anything to ignore `~/.ssh/config`. |
 | `XDG_CONFIG_HOME` | Moves `~/.config/stcli` when set to an absolute path. |
+| `XDG_STATE_HOME` | Moves the state directory, `~/.local/state/stcli` (`%LOCALAPPDATA%\stcli` on Windows), when set to an absolute path. It holds the debug log and the full output of long commands. |
 
 ## Slash commands
 
@@ -76,6 +77,11 @@ the agent to connect.
 With several devices in the session, name one: `!<label> cmd`. The command and
 its output join the transcript. A `!` typed while the agent's own command is
 running is refused; `esc` the turn first.
+
+A device command's output past 64 KiB is cut on screen and for the agent. Its
+full output, with secrets redacted, is saved to a file in the state directory's
+`output/` folder, and the cut output ends with that file's path; the agent can
+read the rest from there. Saved output is deleted after 30 days.
 
 ## Settings
 
