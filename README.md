@@ -239,7 +239,9 @@ If you chose a different directory with `STCLI_INSTALL_DIR`, remove `stcli`
 there instead. Drop the `PATH` entry the installer added. A Homebrew install
 goes with `brew uninstall stcli`. `rm -r
 ~/.config/stcli` (`$XDG_CONFIG_HOME/stcli` when that variable is set) removes
-credentials and the config file.
+credentials and the config file, and `rm -r ~/.local/state/stcli`
+(`$XDG_STATE_HOME/stcli`, or `%LOCALAPPDATA%\stcli` on Windows) removes the
+debug log and saved command output.
 
 ## License
 
@@ -254,8 +256,9 @@ with their licenses in each release.
 Questions, account, or billing: email [hello@supertrace.ai](mailto:hello@supertrace.ai).
 
 Problems with installation, packages, or the tool itself: open an issue in
-this repository. Run with `--debug` and attach `stcli-debug.log` from the
-working directory, with hostnames, addresses, and secrets redacted.
+this repository. Run with `--debug` and attach `stcli-debug.log` from
+`~/.local/state/stcli` (`%LOCALAPPDATA%\stcli` on Windows), with hostnames,
+addresses, and secrets redacted.
 
 Security issues, such as a state-changing command that ran without asking:
 [report them privately](https://github.com/super-trace/stcli-releases/security/advisories/new),
