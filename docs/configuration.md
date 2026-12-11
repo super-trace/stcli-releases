@@ -12,6 +12,7 @@ The on/off settings and the theme can also be changed from inside stcli with
   "auto_update": true,
   "crash_reports": "ask",
   "telemetry": "on",
+  "read_only": false,
   "commands": {
     "allow": ["nv show", "show tech-support"],
     "ask":   ["dmesg"],
@@ -56,8 +57,15 @@ the dialog sets `always`.
 
 ## `telemetry`
 
-`"off"` stops connection reports: when the link to the agent drops, stcli
-otherwise reports the cause, timings and retry count, nothing else.
+`"off"` stops launch and connection reports. Otherwise stcli reports each
+launch, signed in or not, and when the link to the agent drops, the cause,
+timings and retry count, nothing else.
+
+## `read_only`
+
+`true` starts every session as `--read-only` does: commands known to change a
+device, file edits and NetBox changes are refused, and an unrecognized command
+always asks.
 
 ## `commands`
 

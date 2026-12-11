@@ -21,15 +21,19 @@ changes.
 - **Old gear just connects.** Strong SSH crypto is always tried first; obsolete
   algorithms are used only when a device offers nothing else, and stcli tells
   you which ones it negotiated. See [Old gear](docs/configuration.md#old-gear).
+- **Read-only when you want it.** `stcli --read-only` refuses every command
+  known to change a device, plus file edits and NetBox changes. An unrecognized
+  command still asks, every time.
 - **Crash reports ask first and carry no personal data.** When stcli crashes it
   restarts into the same session and asks in a dialog before sending a report;
   a crash it cannot recover from is offered on the next launch. A report holds
   the stack trace, the Go runtime's own error message, the version, OS and
   architecture; never a hostname, command, device output or credential. Set
   `STCLI_NO_CRASH_REPORTS=1` or `DO_NOT_TRACK=1` to turn them off.
-- **Connection reports carry no personal data either.** When the link to the
-  agent drops, stcli reports why: the cause, timings and retry count. Turn it
-  off with `telemetry` set to `off`, or `DO_NOT_TRACK=1`.
+- **Launch and connection reports carry no personal data either.** stcli
+  reports each launch, signed in or not, and when the link to the agent drops,
+  why: the cause, timings and retry count. Turn both off with `telemetry` set to
+  `off`, or `DO_NOT_TRACK=1`.
 
 ## Supported platforms
 
@@ -50,6 +54,7 @@ Anything else still connects and runs under the strictest table.
 | Fortinet FortiOS        | One approved batch                       |
 | MikroTik RouterOS 7.21+ | One approved batch                       |
 | NVIDIA Cumulus Linux    | One approved batch                       |
+| Ruckus FastIron (ICX)   | One approved batch                       |
 | Linux                   | One approved batch                       |
 
 Both kinds of change are described under [Approvals](#approvals). Missing
@@ -192,6 +197,8 @@ for a documented subset. Both are in [docs/configuration.md](docs/configuration.
   Up to 8 open at once; the agent closes each device when it is done with it,
   so a session can work through more. When the session already holds a device,
   the agent asks before it connects another: `enter` connects, `esc` declines.
+- **One bastion, many devices.** `stcli -J bastion` with no device makes it the
+  jump host for every device the session dials; `/connect -J none host` skips it.
 - **Show, don't type.** Send a screenshot, a device list spreadsheet or a vendor
   PDF with your question; see [Uploads](docs/reference.md#uploads).
 - **Keep typing.** Messages sent during a turn queue up; `ctrl+enter` jumps the

@@ -29,8 +29,9 @@ runs one session; run another stcli for a second.
 | `--resume [ID]` | Resume a session by id or unique prefix, or pick from a list, and reconnect to its device. Takes no target. |
 | `--backend URL` | Backend base URL. Default `https://cli.supertrace.ai`. |
 | `--theme NAME` | `auto`, `dark`, `light` or `mono`. |
-| `-J HOSTS` | Reach each SSH target through these jump hosts, as `ssh -J`. Each host is looked up in `~/.ssh/config`, and the list replaces the target's own `ProxyJump`. Not with `--resume` or a pod target. |
-| `-i KEY` | Offer this private key to each SSH target before the ones from `~/.ssh/config`, as `ssh -i`. Not with `--resume` or a pod target. |
+| `--read-only` | Refuse commands known to change a device, file edits and NetBox changes. An unrecognized command still asks, and MCP tools ask as always. Same as `read_only` in `config.json`. |
+| `-J HOSTS` | Reach each SSH target through these jump hosts, as `ssh -J`. Each host is looked up in `~/.ssh/config`, and the list replaces the target's own `ProxyJump`. With no target, the default for every SSH device this run dials. Not with a pod target. |
+| `-i KEY` | Offer this private key to each SSH target before the ones from `~/.ssh/config`, as `ssh -i`. With no target, the default key for every SSH device this run dials. Not with a pod target. |
 | `--debug` | Error detail in the TUI, plus `stcli-debug.log` in the working directory. |
 
 ## Environment
@@ -42,7 +43,7 @@ runs one session; run another stcli for a second.
 | `NO_COLOR` | Set to anything to make the `auto` theme `mono`. An explicit theme still wins. |
 | `STCLI_NO_AUTO_UPDATE` | Set to anything to stop background updates. |
 | `STCLI_NO_CRASH_REPORTS` | Set to anything to turn crash reports off; stcli then never saves or offers one. |
-| `DO_NOT_TRACK` | Set to anything to turn off crash reports and connection reports. |
+| `DO_NOT_TRACK` | Set to anything to turn off crash reports, launch reports and connection reports. |
 | `STCLI_SSH_PASSWORD` | Answer SSH password prompts with this value. Lab use only; passphrases still prompt. |
 | `STCLI_SKIP_SSH_CONFIG` | Set to anything to ignore `~/.ssh/config`. |
 | `XDG_CONFIG_HOME` | Moves `~/.config/stcli` when set to an absolute path. |
@@ -70,7 +71,8 @@ runs one session; run another stcli for a second.
 
 `/connect`, `/add` and `/new` take `-J HOSTS` and `-i KEY` before the target, as
 the flags do: `/connect -i key.pem ubuntu@203.0.113.7`. The same works when you ask
-the agent to connect.
+the agent to connect. Either one overrides the session default from a bare `-J`
+or `-i`, and `-J none` skips the default jump hosts.
 
 `!cmd` runs the rest of the line verbatim on the device, with no agent turn.
 With several devices in the session, name one: `!<label> cmd`. The command and
@@ -123,10 +125,13 @@ copying?" or "turn copy on select off". It has two tools for this:
 ## Uploads
 
 Drop files onto the terminal, or type `/upload <path>`, to send them with your
-next message. `ctrl+v` attaches an image from the clipboard, and a long paste
-is attached as a file instead of filling the input. Each file shows as a chip
-above the input with its progress, then its size; `backspace` on an empty input
-removes the last one. Files you sent come back when you resume the session.
+next message. Each file shows in the input where you dropped it, as
+`[Image #1]` or `[devices.xlsx]`, and stays in the text you send, so you can
+write "compare [Image #1] with [devices.xlsx]". `ctrl+v` attaches an image from
+the clipboard, and so does `cmd+v` in Warp and iTerm2. A long paste shows as
+`[Pasted text #1 +5 lines]` and is sent in full; one over 64 KB goes as a file.
+`backspace` right after a placeholder removes it and cancels its upload. Files
+you sent come back when you resume the session.
 
 | Kind | Extensions |
 | --- | --- |
