@@ -66,6 +66,7 @@ runs one session; run another stcli for a second.
 | `/copy` | | Copy the agent's last reply as markdown. |
 | `/config [key=value]` | | Open the settings dialog, or change one setting. See [Settings](#settings). |
 | `/feedback <message>` | | Send feedback about stcli to the team, with your stcli version and session. |
+| `/demo [skip\|stop]` | | A guided, read-only tour of the AC6 workshop lab. See below. |
 | `/help` | `/h`, `/?` | Commands and keys. |
 | `/quit` | `/q`, `/exit` | Leave. |
 
@@ -78,6 +79,14 @@ or `-i`, and `-J none` skips the default jump hosts.
 With several devices in the session, name one: `!<label> cmd`. The command and
 its output join the transcript. A `!` typed while the agent's own command is
 running is refused; `esc` the turn first.
+
+`/demo` walks through the [AC6 workshop lab](https://github.com/super-trace/ac6-workshop-lab)
+in 14 steps. Supertrace hosts the lab and stcli reaches it through a jump host,
+so there is nothing to set up. It says what it will do and starts on `y`; `n` or
+`esc` leaves demo mode. Each step puts its line in the input: `enter` sends it,
+`/demo skip` moves on, `/demo stop` ends the tour. A line of your own is sent as
+usual and the tour waits. While it runs the session is read-only, as with
+`--read-only`, except that the last step can save a file.
 
 ## Settings
 
