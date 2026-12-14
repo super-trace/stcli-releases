@@ -57,6 +57,7 @@ Anything else still connects and runs under the strictest table.
 | NVIDIA Cumulus Linux    | One approved batch                       |
 | Ruckus FastIron (ICX)   | One approved batch                       |
 | Iskratel MSAN (Lumia)   | One approved batch                       |
+| Ubiquiti EdgeOS         | One approved batch                       |
 | Linux                   | One approved batch                       |
 
 Both kinds of change are described under [Approvals](#approvals). Missing
