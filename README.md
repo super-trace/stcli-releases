@@ -23,7 +23,8 @@ changes.
   you which ones it negotiated. See [Old gear](docs/configuration.md#old-gear).
 - **Read-only when you want it.** `stcli --read-only` refuses every command
   known to change a device, plus file edits and NetBox changes. An unrecognized
-  command still asks, every time.
+  command still asks, every time. `/connect --read-only host` does the same for
+  one device.
 - **Crash reports ask first and carry no personal data.** When stcli crashes it
   restarts into the same session and asks in a dialog before sending a report;
   a crash it cannot recover from is offered on the next launch. A report holds
@@ -199,6 +200,10 @@ for a documented subset. Both are in [docs/configuration.md](docs/configuration.
   the agent asks before it connects another: `enter` connects, `esc` declines.
 - **One bastion, many devices.** `stcli -J bastion` with no device makes it the
   jump host for every device the session dials; `/connect -J none host` skips it.
+  Devices behind the same jump host share one login to it, so its password or
+  one-time code is asked once.
+- **Tab completes.** Slash commands, hosts, settings, paths, and after `!` the
+  device's own commands.
 - **Show, don't type.** Send a screenshot, a device list spreadsheet or a vendor
   PDF with your question; see [Uploads](docs/reference.md#uploads).
 - **Keep typing.** Messages sent during a turn queue up; `ctrl+enter` jumps the
