@@ -65,6 +65,7 @@ runs one session; run another stcli for a second.
 | `/usage` | `/credits` | Credits remaining, your spend and input / output tokens over the last 30 days, and links to top up and to the usage page. |
 | `/copy` | | Copy the agent's last reply as markdown. |
 | `/config [key=value]` | | Open the settings dialog, or change one setting. See [Settings](#settings). |
+| `/demo` | | A read-only guided tour of a hosted lab, with nothing to set up. |
 | `/feedback <message>` | | Send feedback about stcli to the team, with your stcli version and session. |
 | `/help` | `/h`, `/?` | Commands and keys. |
 | `/quit` | `/q`, `/exit` | Leave. |
@@ -73,6 +74,21 @@ runs one session; run another stcli for a second.
 the flags do: `/connect -i key.pem ubuntu@203.0.113.7`. The same works when you ask
 the agent to connect. Either one overrides the session default from a bare `-J`
 or `-i`, and `-J none` skips the default jump hosts.
+
+`/connect` and `/add` also take `--read-only` (or `--readonly`, `-r`), before or
+after the target, to open just that device read-only: `/connect --read-only
+admin@10.0.0.1`. Asking the agent to connect read-only does the same. Commands
+known to change that device are refused, unrecognized ones still ask, and the
+status bar marks it `read-only`. Resuming or redialing keeps it read-only. To
+allow changes on a device open read-only, `/disconnect` it and connect again.
+File edits and NetBox changes are not tied to a device; `stcli --read-only`
+covers those for the whole session.
+
+`tab` completes the word at the cursor: slash commands and their arguments (SSH
+hosts, device labels, settings and their values, file paths). After `!` it
+completes the device's own command words on Nokia SR Linux, SONiC, Cisco IOS-XE
+and IOS-XR, Fortinet FortiOS, MikroTik RouterOS and NVIDIA Cumulus Linux, and
+shows the value a command expects after the cursor.
 
 `!cmd` runs the rest of the line verbatim on the device, with no agent turn.
 With several devices in the session, name one: `!<label> cmd`. The command and
@@ -198,7 +214,7 @@ Defaults; every name is rebindable in `config.json`, see
 | `alt+enter`, `ctrl+j` | Newline. On Windows use `ctrl+j`: Windows Terminal and the classic console take `alt+enter` for fullscreen. |
 | `ctrl+enter` | Interrupt the running turn and send now. Needs a terminal that reports modified keys (kitty, Ghostty, WezTerm, iTerm2); elsewhere it acts like `enter`. |
 | `esc` | Interrupt the turn; cancel a dialog. |
-| `tab` | In a configuration-block dialog, switch between the Config and Diff tabs; `up` / `down` and `pgup` / `pgdown` scroll it. |
+| `tab` | Complete the word at the cursor; see [Slash commands](#slash-commands). In a configuration-block dialog, switch between the Config and Diff tabs; `up` / `down` and `pgup` / `pgdown` scroll it. |
 | `up` / `down` | Input history, from the input's first or last line. `up` on an empty input pulls back the last queued message. |
 | `ctrl+up` / `ctrl+down` | Select the previous / next command block. |
 | `ctrl+e` | Expand or collapse the selected block. |
