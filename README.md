@@ -133,6 +133,7 @@ stcli login | logout | version | update
 | `ssh://user@host?jump=bastion` | SSH through a jump host. `stcli -J bastion user@host` writes it. |
 | `ssh://user@host?identity=/path/key.pem` | SSH with a key that is not in `~/.ssh/config` or the agent. `stcli -i key.pem user@host` writes it. |
 | `k8s://namespace/pod` | A shell inside a pod through the Kubernetes API. |
+| `snmp://host` | Read-only SNMP, v2c or v3. See [SNMP](docs/reference.md#snmp). |
 
 Every target dials into one session; run another stcli for a second session.
 `--resume` brings back a past session on the device it was on. Flags,
@@ -204,7 +205,8 @@ for a documented subset. Both are in [docs/configuration.md](docs/configuration.
   Devices behind the same jump host share one login to it, so its password or
   one-time code is asked once.
 - **Tab completes.** Slash commands, hosts, settings, paths, and after `!` the
-  device's own commands.
+  device's own commands. After a reply, `tab` on an empty input takes the
+  suggested next message.
 - **Show, don't type.** Send a screenshot, a device list spreadsheet or a vendor
   PDF with your question; see [Uploads](docs/reference.md#uploads).
 - **Keep typing.** Messages sent during a turn queue up; `ctrl+enter` jumps the
@@ -219,7 +221,7 @@ for a documented subset. Both are in [docs/configuration.md](docs/configuration.
 ## Releases and verification
 
 Releases are tagged by UTC date, `vYYYY.MM.DD`, with `.2`, `.3` for further
-releases that day. Each ships six archives, `checksums.txt`,
+releases that day. Each ships seven archives, `checksums.txt`,
 `provenance.json`, which records the source commit and toolchain, and
 `THIRD_PARTY_NOTICES.md`, the licenses of the open-source modules linked in.
 The releases page is the changelog.
@@ -252,7 +254,9 @@ If you chose a different directory with `STCLI_INSTALL_DIR`, remove `stcli`
 there instead. Drop the `PATH` entry the installer added. A Homebrew install
 goes with `brew uninstall stcli`. `rm -r
 ~/.config/stcli` (`$XDG_CONFIG_HOME/stcli` when that variable is set) removes
-credentials and the config file.
+credentials and the config file, and `rm -r ~/.local/state/stcli`
+(`$XDG_STATE_HOME/stcli`, or `%LOCALAPPDATA%\stcli` on Windows) removes the
+debug log and saved command output.
 
 ## License
 
@@ -267,8 +271,9 @@ with their licenses in each release.
 Questions, account, or billing: email [hello@supertrace.ai](mailto:hello@supertrace.ai).
 
 Problems with installation, packages, or the tool itself: open an issue in
-this repository. Run with `--debug` and attach `stcli-debug.log` from the
-working directory, with hostnames, addresses, and secrets redacted.
+this repository. Run with `--debug` and attach `stcli-debug.log` from
+`~/.local/state/stcli` (`%LOCALAPPDATA%\stcli` on Windows), with hostnames,
+addresses, and secrets redacted.
 
 Security issues, such as a state-changing command that ran without asking:
 [report them privately](https://github.com/super-trace/stcli-releases/security/advisories/new),

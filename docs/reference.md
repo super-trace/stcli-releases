@@ -15,6 +15,7 @@ stcli login | logout | version | update
 | `ssh://user@host[:port]?jump=HOSTS` | SSH through jump hosts, comma-separated `[user@]host[:port]`. This is what `-J` writes, and the session keeps it, so a resume goes through the same jump hosts. |
 | `ssh://user@host[:port]?identity=PATH` | SSH offering this private key first. This is what `-i` writes, with the path made absolute; combine with `jump=` as `?jump=HOSTS&identity=PATH`. |
 | `k8s://namespace/pod` | A shell inside a pod through the Kubernetes API. Options: `?context=`, `?container=`, `?shell=`. |
+| `snmp://host[:port]` | Read-only SNMP v2c. Options: `?v=3` for SNMPv3, `?user=`, `?timeout=` in seconds (default 2), `?retries=` (default 1). See [SNMP](#snmp). |
 
 Every target dials into one session. With none, the TUI opens one unbound
 session. The session is created when its first device connects or its first
@@ -32,7 +33,7 @@ runs one session; run another stcli for a second.
 | `--read-only` | Refuse commands known to change a device, file edits and NetBox changes. An unrecognized command still asks, and MCP tools ask as always. Same as `read_only` in `config.json`. |
 | `-J HOSTS` | Reach each SSH target through these jump hosts, as `ssh -J`. Each host is looked up in `~/.ssh/config`, and the list replaces the target's own `ProxyJump`. With no target, the default for every SSH device this run dials. Not with a pod target. |
 | `-i KEY` | Offer this private key to each SSH target before the ones from `~/.ssh/config`, as `ssh -i`. With no target, the default key for every SSH device this run dials. Not with a pod target. |
-| `--debug` | Error detail in the TUI, plus `stcli-debug.log` in the working directory. |
+| `--debug` | Error detail in the TUI, plus `stcli-debug.log` in the state directory. |
 
 ## Environment
 
@@ -47,6 +48,7 @@ runs one session; run another stcli for a second.
 | `STCLI_SSH_PASSWORD` | Answer SSH password prompts with this value. Lab use only; passphrases still prompt. |
 | `STCLI_SKIP_SSH_CONFIG` | Set to anything to ignore `~/.ssh/config`. |
 | `XDG_CONFIG_HOME` | Moves `~/.config/stcli` when set to an absolute path. |
+| `XDG_STATE_HOME` | Moves the state directory, `~/.local/state/stcli` (`%LOCALAPPDATA%\stcli` on Windows), when set to an absolute path. It holds the debug log and the full output of long commands, and is safe to delete while stcli is not running. |
 
 ## Slash commands
 
@@ -65,7 +67,6 @@ runs one session; run another stcli for a second.
 | `/usage` | `/credits` | Credits remaining, your spend and input / output tokens over the last 30 days, and links to top up and to the usage page. |
 | `/copy` | | Copy the agent's last reply as markdown. |
 | `/config [key=value]` | | Open the settings dialog, or change one setting. See [Settings](#settings). |
-| `/demo` | | A read-only guided tour of a hosted lab, with nothing to set up. |
 | `/feedback <message>` | | Send feedback about stcli to the team, with your stcli version and session. |
 | `/demo [skip\|stop]` | | A guided, read-only tour of a network lab. See below. |
 | `/help` | `/h`, `/?` | Commands and keys. |
@@ -96,13 +97,34 @@ With several devices in the session, name one: `!<label> cmd`. The command and
 its output join the transcript. A `!` typed while the agent's own command is
 running is refused; `esc` the turn first.
 
+A device command's output past 64 KiB is cut on screen. Its full output, up to
+64 MiB and with secrets redacted, is saved to a file in the state directory.
+The agent gets the file's path and the first 2 KB, and reads or searches the
+rest without asking; a local command that only reads saved output, such as a
+`grep` or `tail` pipeline, runs without asking too. Saved output is deleted
+after 30 days.
+
 `/demo` walks through a network lab in 14 steps. Supertrace hosts the lab and
 stcli reaches it through a jump host, so there is nothing to set up. It says
-what it will do and starts on `y`; `n` or `esc` leaves demo mode. Each step puts
-its line in the input: `enter` sends it, `/demo skip` moves on, `/demo stop`
-ends the tour. A line of your own is sent as usual and the tour waits. While it
-runs the session is read-only, as with `--read-only`, except that the last step
-can save a file.
+what it will do and starts on `y`; `n` or `esc` leaves demo mode. Each step
+suggests its line in the empty input: `tab` takes it, `/demo skip` moves on,
+`/demo stop` ends the tour. A line of your own is sent as usual and the tour
+waits. While it runs the session is read-only, as with `--read-only`, except
+that the last step can save a file. Your own `ssh` reaches the lab devices with
+`-F ~/.config/stcli/demo/ssh_config`.
+
+## SNMP
+
+`stcli snmp://10.0.0.1`, or the same target with `/connect` or `/add`, opens a
+device over SNMP. The agent reads it with gets and walks, which run without
+asking like other reads; nothing is written over SNMP.
+
+stcli asks for the credentials when you connect: the community for v2c, or for
+v3 (`snmp://10.0.0.1?v=3`) the user, the authentication protocol (SHA, SHA-256,
+SHA-512 or MD5) and the privacy protocol (AES, AES-256 or DES) with their
+passphrases. A target that carries a credential is refused. Credentials are
+kept in memory only, are hidden from the agent, and a later SNMP connection
+offers to reuse them.
 
 ## Settings
 
@@ -122,6 +144,7 @@ and saves it at once, and `esc` closes the dialog and says what changed.
 | `ui.syntax` | `on`, `off` | At once |
 | `ui.high_contrast`, `ui.reduced_motion` | `off`, `on` | At once |
 | `ui.ascii`, `ui.screen_reader` | `off`, `on` | When stcli restarts |
+| `suggestions` | `on`, `off` | At once |
 | `auto_update` | `on`, `off` | When stcli restarts |
 | `crash_reports` | `ask`, `always`, `off` | When stcli restarts |
 | `telemetry` | `on`, `off` | When stcli restarts |
@@ -231,12 +254,13 @@ Defaults; every name is rebindable in `config.json`, see
 | `alt+enter`, `ctrl+j` | Newline. On Windows use `ctrl+j`: Windows Terminal and the classic console take `alt+enter` for fullscreen. |
 | `ctrl+enter` | Interrupt the running turn and send now. Needs a terminal that reports modified keys (kitty, Ghostty, WezTerm, iTerm2); elsewhere it acts like `enter`. |
 | `esc` | Interrupt the turn; cancel a dialog. |
-| `tab` | Complete the word at the cursor; see [Slash commands](#slash-commands). In a configuration-block dialog, switch between the Config and Diff tabs; `up` / `down` and `pgup` / `pgdown` scroll it. |
-| `up` / `down` | Input history, from the input's first or last line. `up` on an empty input pulls back the last queued message. |
-| `ctrl+up` / `ctrl+down` | Select the previous / next command block. |
-| `ctrl+e` | Expand or collapse the selected block. |
+| `tab` | On an empty input showing a suggestion, take it, as `right` does; see [Suggested next message](#suggested-next-message). Otherwise complete the word at the cursor; see [Slash commands](#slash-commands). In a configuration-block dialog, switch between the Config and Diff tabs; `up` / `down` and `pgup` / `pgdown` scroll it. |
+| `up` / `down`, `ctrl+p` / `ctrl+n` | Input history, from the input's first or last line. `up` or `ctrl+p` on an empty input pulls back the last queued message. On Android with the mouse off, `up` / `down` on an empty input scroll instead, since Termux sends swipes as arrow keys. |
+| `alt+up` / `alt+down` | Select the previous / next command block (`option` on a Mac). |
+| `ctrl+e` | Expand or collapse the selected block, or the newest long block when none is selected. With the mouse on, clicking the `ctrl+e to expand` or `ctrl+e to collapse` note under a block does the same. |
+| `ctrl+o` | Expand every long block, or collapse them all once all are expanded. |
 | `ctrl+y` | Copy the mouse selection while one is on screen; otherwise the selected block, or the most recent one: the command and its full output. |
-| `ctrl+o` | Turn mouse reporting off or on, so the terminal can select text itself. |
+| `ctrl+t` | Turn mouse reporting off or on, so the terminal can select text itself. |
 | `pgup` / `pgdown` | Scroll. |
 | `ctrl+l` / `ctrl+end` | Jump to the latest output. While you are scrolled back, the line above the input says so, and with the mouse on, clicking it jumps too. Sending a message also jumps. |
 | `ctrl+c` twice | Quit. While a mouse selection is on screen, `ctrl+c` copies it instead. |
@@ -253,10 +277,17 @@ it as a paste buffer and passes it on to your terminal with its default
 settings. Any other tmux between stcli and your terminal, such as one on your
 own machine with stcli over SSH inside it, needs `set-clipboard on`, which lets
 any program in tmux set your clipboard. Where the copy is not
-accepted, press `ctrl+o` and select with the terminal or with tmux.
+accepted, press `ctrl+t` and select with the terminal or with tmux.
 
 A GitHub Codespace opened in the browser does not accept the copy. There the
-line above the input reads `copy may fail in codespace · ctrl+o for native
-select`: press `ctrl+o`, select with the terminal and copy with its own
+line above the input reads `copy may fail in codespace · ctrl+t for native
+select`: press `ctrl+t`, select with the terminal and copy with its own
 shortcut. A Codespace opened in desktop VS Code shows the same line and may
 copy anyway.
+
+### Suggested next message
+
+After a reply, stcli may suggest a message you might send next. It shows dim in
+the empty input with `(tab to accept)`; `tab` or `right` takes it as a draft to
+edit or send, and typing hides it. `/config suggestions=off` turns suggestions
+off.
