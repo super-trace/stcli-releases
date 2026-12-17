@@ -58,6 +58,7 @@ Anything else still connects and runs under the strictest table.
 | Ruckus FastIron (ICX)   | One approved batch                       |
 | Iskratel MSAN (Lumia)   | One approved batch                       |
 | Ubiquiti EdgeOS         | One approved batch                       |
+| Ubiquiti EdgeSwitch     | One approved batch                       |
 | Linux                   | One approved batch                       |
 
 Both kinds of change are described under [Approvals](#approvals). Missing
