@@ -12,6 +12,7 @@ The on/off settings and the theme can also be changed from inside stcli with
   "auto_update": true,
   "crash_reports": "ask",
   "telemetry": "on",
+  "suggestions": true,
   "read_only": false,
   "commands": {
     "allow": ["nv show", "show tech-support"],
@@ -60,6 +61,11 @@ the dialog sets `always`.
 `"off"` stops launch and connection reports. Otherwise stcli reports each
 launch, signed in or not, and when the link to the agent drops, the cause,
 timings and retry count, nothing else.
+
+## `suggestions`
+
+`false` stops stcli suggesting a next message after a reply; see
+[reference.md](reference.md#suggested-next-message).
 
 ## `read_only`
 
@@ -131,6 +137,7 @@ configurable.
 | `scroll_bottom` | `ctrl+l`, `ctrl+end` |
 | `history_prev` / `history_next` | `up`, `ctrl+p` / `down`, `ctrl+n` |
 | `quit` / `quit_eof` | `ctrl+c` / `ctrl+d` |
+| `accept_suggestion` | `tab`, `right` |
 
 ## `ui`
 
