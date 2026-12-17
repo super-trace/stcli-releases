@@ -56,6 +56,7 @@ Anything else still connects and runs under the strictest table.
 | MikroTik RouterOS 7.21+ | One approved batch                       |
 | NVIDIA Cumulus Linux    | One approved batch                       |
 | Ruckus FastIron (ICX)   | One approved batch                       |
+| Cambium cnMatrix        | One approved batch                       |
 | Linux                   | One approved batch                       |
 
 Both kinds of change are described under [Approvals](#approvals). Missing
