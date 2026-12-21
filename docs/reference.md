@@ -250,12 +250,12 @@ Defaults; every name is rebindable in `config.json`, see
 
 | Key | Action |
 | --- | --- |
-| `enter` | Send. During a turn, queue the message for when it ends. |
+| `enter` | Send. During a turn, steer it: the agent reads the message at its next step, once the command it is waiting on returns or it finishes its answer, and carries on with it. A message with attachments waits for the turn to end. |
 | `alt+enter`, `ctrl+j` | Newline. On Windows use `ctrl+j`: Windows Terminal and the classic console take `alt+enter` for fullscreen. |
 | `ctrl+enter` | Interrupt the running turn and send now. Needs a terminal that reports modified keys (kitty, Ghostty, WezTerm, iTerm2); elsewhere it acts like `enter`. |
 | `esc` | Interrupt the turn; cancel a dialog. |
 | `tab` | On an empty input showing a suggestion, take it, as `right` does; see [Suggested next message](#suggested-next-message). Otherwise complete the word at the cursor; see [Slash commands](#slash-commands). In a configuration-block dialog, switch between the Config and Diff tabs; `up` / `down` and `pgup` / `pgdown` scroll it. |
-| `up` / `down`, `ctrl+p` / `ctrl+n` | Input history, from the input's first or last line. `up` or `ctrl+p` on an empty input pulls back the last queued message. On Android with the mouse off, `up` / `down` on an empty input scroll instead, since Termux sends swipes as arrow keys. |
+| `up` / `down`, `ctrl+p` / `ctrl+n` | Input history, from the input's first or last line. `up` or `ctrl+p` on an empty input pulls back the last message still waiting to be sent. On Android with the mouse off, `up` / `down` on an empty input scroll instead, since Termux sends swipes as arrow keys. |
 | `alt+up` / `alt+down` | Select the previous / next command block (`option` on a Mac). |
 | `ctrl+e` | Expand or collapse the selected block, or the newest long block when none is selected. With the mouse on, clicking the `ctrl+e to expand` or `ctrl+e to collapse` note under a block does the same. |
 | `ctrl+o` | Expand every long block, or collapse them all once all are expanded. |
