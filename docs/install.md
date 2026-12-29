@@ -67,6 +67,23 @@ if ((Get-FileHash stcli_2026.11.06_windows_amd64.zip).Hash -ieq $expected) {
 
 `provenance.json` records the source commit and toolchain of every package.
 
+## Verify a download
+
+The installers check each package against `checksums.txt`. To also confirm
+that `checksums.txt` came from us, save the public key from
+[SECURITY.md](../SECURITY.md#release-signing) as `stcli.pem`, download
+`checksums.txt.sig` next to `checksums.txt`, and run:
+
+```sh
+openssl pkey -pubin -in stcli.pem -outform DER | shasum -a 256
+openssl dgst -sha256 -verify stcli.pem -signature checksums.txt.sig checksums.txt
+grep stcli_2026.12.29_linux_amd64.tar.gz checksums.txt | shasum -a 256 -c
+```
+
+The first line must print the fingerprint in SECURITY.md, the second
+`Verified OK`, the third `OK`. On Windows, run the same commands in Git Bash or
+WSL.
+
 ## Android
 
 stcli runs in [Termux](https://termux.dev) on 64-bit ARM phones. Install
