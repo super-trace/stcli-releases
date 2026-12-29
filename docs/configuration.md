@@ -14,6 +14,7 @@ The on/off settings and the theme can also be changed from inside stcli with
   "telemetry": "on",
   "suggestions": true,
   "read_only": false,
+  "paranoid": false,
   "commands": {
     "allow": ["nv show", "show tech-support"],
     "ask":   ["dmesg"],
@@ -72,6 +73,11 @@ timings and retry count, nothing else.
 `true` starts every session as `--read-only` does: commands known to change a
 device, file edits and NetBox changes are refused, and an unrecognized command
 always asks.
+
+## `paranoid`
+
+`true` starts every session as `--paranoid` does: everything the agent does
+asks first, reads included.
 
 ## `commands`
 
