@@ -31,6 +31,7 @@ runs one session; run another stcli for a second.
 | `--backend URL` | Backend base URL. Default `https://cli.supertrace.ai`. |
 | `--theme NAME` | `auto`, `dark`, `light` or `mono`. |
 | `--read-only` | Refuse commands known to change a device, file edits and NetBox changes. An unrecognized command still asks, and MCP tools ask as always. Same as `read_only` in `config.json`. |
+| `--paranoid` | Ask before everything the agent does, including commands known to be read-only, NetBox reads, SNMP queries, read-only MCP tools and stcli's own tools. Turn trust and "remember as read-only" are not offered. Commands you type with `!` run as usual. Same as `paranoid` in `config.json`. |
 | `-J HOSTS` | Reach each SSH target through these jump hosts, as `ssh -J`. Each host is looked up in `~/.ssh/config`, and the list replaces the target's own `ProxyJump`. With no target, the default for every SSH device this run dials. Not with a pod target. |
 | `-i KEY` | Offer this private key to each SSH target before the ones from `~/.ssh/config`, as `ssh -i`. With no target, the default key for every SSH device this run dials. Not with a pod target. |
 | `--debug` | Error detail in the TUI, plus `stcli-debug.log` in the state directory. |
@@ -61,7 +62,7 @@ runs one session; run another stcli for a second.
 | `/disconnect [label]` | | Close one device. |
 | `/sessions [n\|id]` | | List past sessions and resume one. |
 | `/upload <path>` | | Send a file with your next message. See [Uploads](#uploads). |
-| `/mcp [list\|add\|remove]` | | Manage MCP servers. See [MCP servers](#mcp-servers). |
+| `/mcp [list\|add\|login\|remove]` | | Manage MCP servers. See [MCP servers](#mcp-servers). |
 | `/netbox [connect\|disconnect]` | | Show, connect or disconnect NetBox. See [NetBox](#netbox). |
 | `/skills` | | List your saved skills: `enter` shows one, `d` deletes it after a `y`. |
 | `/usage` | `/credits` | Credits remaining, your spend and input / output tokens over the last 30 days, and links to top up and to the usage page. |
@@ -200,17 +201,26 @@ Connect your own MCP servers and the agent can call their tools.
 | Command | Description |
 | --- | --- |
 | `/mcp` | Print the three forms. |
-| `/mcp list` | Each server with its URL, status and tool count. Status is `connected (N tools)`, `needs auth` or `failed: <reason>`. |
+| `/mcp list` | Each server with its URL, status and tool count. Status is `connected (N tools)`, `needs sign-in` or `failed: <reason>`. |
 | `/mcp add <name> <url> [--header <Key>[: <value>]]…` | Save the server to `config.json` and connect. |
-| `/mcp remove <name>` | Disconnect and forget the server. |
+| `/mcp login <name>` | Sign in to the server again. |
+| `/mcp remove <name>` | Disconnect and forget the server and its sign-in. |
 
 A header named without a value is asked for with a masked prompt, so the value
 never appears on screen or in history. A value given inline works too.
 
 Names are lowercase letters, digits and hyphens, up to 32 characters; `stcli`
 is taken by stcli's own tools. Servers
-must be reachable over HTTP(S) (the MCP streamable HTTP transport). OAuth
-sign-in and stdio servers are not supported yet.
+must be reachable over HTTP(S) (the MCP streamable HTTP transport). stdio
+servers are not supported yet.
+
+A server added without an `Authorization` header that asks for one is signed
+in to in your browser: `enter` opens the link and `ctrl+y` copies it. When stcli
+runs over SSH and the browser is on your own machine, the browser fails to
+load the `127.0.0.1` address it lands on after you allow: paste that address
+into the dialog. Tokens are kept in `~/.config/stcli/mcp-credentials.json` and
+refreshed as needed. stcli never opens a browser at startup: a lapsed sign-in
+shows `needs sign-in` in `/mcp list`, and `/mcp login <name>` signs in again.
 
 Each tool reaches the agent as `mcp__<server>__<tool>`. Every call opens an
 approval dialog with the server, the tool, its description and the arguments;
@@ -231,7 +241,8 @@ Connect your NetBox and the agent can read it and propose changes.
 | `/netbox disconnect` | Disconnect and remove NetBox from `config.json`. |
 
 The URL is saved to `config.json`; the token stays in memory unless you pass
-`--save`. Reads run without asking. A change arrives as one changeset: stcli
+`--save`. Reads run without asking. Ask the agent to disconnect NetBox and it
+does what `/netbox disconnect` does, after you approve. A change arrives as one changeset: stcli
 looks up the objects it touches, a dialog shows the creates, updates and
 deletes, and nothing is written until you press `y`.
 
