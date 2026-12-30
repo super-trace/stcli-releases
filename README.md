@@ -3,7 +3,7 @@
 Operate network equipment in plain English, from your terminal, over your own
 SSH session. Ask a question, approve the commands, read the answer.
 
-![stcli checks a downed Junos interface, then stages the fix and shows the device diff for approval](docs/assets/stcli.png)
+![stcli finds why a Junos BGP peer is down, explains it, then stages the fix and shows the device diff for approval](docs/assets/stcli.png)
 
 A backend agent turns intent into commands for the connected platform. stcli
 runs them locally, shows every one, and stops for a human before anything
@@ -25,16 +25,21 @@ changes.
   known to change a device, plus file edits and NetBox changes. An unrecognized
   command still asks, every time. `/connect --read-only host` does the same for
   one device.
+- **Or ask about everything.** `stcli --paranoid` asks before everything the
+  agent does, reads included.
 - **Crash reports ask first and carry no personal data.** When stcli crashes it
   restarts into the same session and asks in a dialog before sending a report;
   a crash it cannot recover from is offered on the next launch. A report holds
   the stack trace, the Go runtime's own error message, the version, OS and
   architecture; never a hostname, command, device output or credential. Set
-  `STCLI_NO_CRASH_REPORTS=1` or `DO_NOT_TRACK=1` to turn them off.
+  `crash_reports` to `off`, or `STCLI_NO_CRASH_REPORTS=1` or `DO_NOT_TRACK=1`,
+  to turn them off; `always` sends without asking.
 - **Launch and connection reports carry no personal data either.** stcli
   reports each launch, signed in or not, and when the link to the agent drops,
   why: the cause, timings and retry count. Turn both off with `telemetry` set to
   `off`, or `DO_NOT_TRACK=1`.
+
+![Junos login config with password hashes redacted before the agent sees it](docs/assets/redaction.png)
 
 ## Supported platforms
 
@@ -79,7 +84,8 @@ irm https://raw.githubusercontent.com/super-trace/stcli-releases/main/install.ps
 
 Installs to `~/.stcli/bin` (`%USERPROFILE%\.stcli\bin` on Windows) without
 administrator rights and adds it to `PATH`. Re-run to upgrade; stcli also
-updates itself in the background unless `STCLI_NO_AUTO_UPDATE=1` is set.
+updates itself in the background unless `STCLI_NO_AUTO_UPDATE=1` is set or it
+was installed elsewhere with `STCLI_INSTALL_DIR`.
 `stcli version` prints what you have.
 
 Or with Homebrew, on macOS or Linux:
@@ -138,8 +144,8 @@ stcli login | logout | version | update
 Every target dials into one session; run another stcli for a second session.
 `--resume` brings back a past session on the device it was on. Flags,
 environment variables, every slash command and every key are in
-[docs/reference.md](docs/reference.md); `/help` inside the TUI
-shows the same.
+[docs/reference.md](docs/reference.md); `stcli --help` lists flags and
+environment variables, `/help` the commands and keys.
 
 | In the TUI | Description |
 | --- | --- |
@@ -156,14 +162,19 @@ shows the same.
 | --- | --- |
 | read-only | Runs immediately. |
 | needs approval | `y` runs once, `n` denies. |
-| unknown | Same, plus `r` to remember it as read-only in `config.json`, or `t` to run it and let further unrecognized read-like commands run unasked until the turn ends. A command with `>`, `tee`, `rm`, `mv`, `cp`, `dd`, `sudo` or a package manager still asks. |
+| unknown | Same, plus `r` to remember it as read-only in `config.json`, or `t` to run it and let further unrecognized read-like commands run unasked until the turn ends. A command that writes files (`>`, `tee`, `rm`…), uses `sudo`, a package manager or the network still asks. |
 | destructive | Type the confirmation phrase shown, then `enter`. |
 
-On Linux and SONiC, `sudo -l` and `sudo` running a fixed-form read (`ls`,
-`ss`, `sshd -T`, `passwd -S`, `crontab -l`) count as read-only; other `sudo`
-commands, `sudo cat` and `sudo grep` included, ask.
+In any dialog, `a` asks the agent about the command instead of running it.
 
-An unanswered prompt times out after five minutes and the agent is told the
+![A destructive command waits for its confirmation phrase to be typed](docs/assets/destructive.png)
+
+On Linux, SONiC and Cumulus, `sudo -l` and `sudo` running a fixed-form read
+(`ls`, `ss`, `iptables -S`, `sshd -T`, `passwd -S`, `crontab -l`, or the
+switch's own `show`) count as read-only; other `sudo` commands, `sudo cat` and
+`sudo grep` included, ask.
+
+An unanswered prompt times out after at most five minutes and the agent is told the
 command did not run. A `!` command skips the dialog, but a destructive one
 still asks for the phrase. Reading, listing or editing a file on your machine,
 or running a local command, opens its own dialog. On Windows a local command
@@ -171,12 +182,14 @@ runs in PowerShell, and destructive cmdlets such as `Remove-Item -Recurse` or
 `Format-Volume` ask for the phrase too.
 
 On platforms configured line by line, such as SONiC, Fortinet FortiOS or a Linux
-host, a change of several commands arrives as one batch: a single dialog lists
-every command with its class, its purpose and any rollback, `y` runs them in
-order and `n` runs none. Read-only commands in it never open the dialog. The
-batch stops at the first command that fails, `esc` stops it after the running
-command finishes, and a destructive command is never batched: it asks for its
-phrase on its own.
+host, a change of several commands arrives as one batch: a single dialog shows
+its purpose and every command, `y` runs them in order and `n` runs none. A
+batch of only reads runs without asking. Each command shows its class and
+purpose as it runs. The batch stops at the first command that fails, `esc`
+stops it after the running command finishes, and a batch holding a destructive
+command is refused: that command must come alone and ask for its phrase.
+
+![A FortiOS change of several commands in one batch dialog](docs/assets/batch.png)
 
 A configuration change of more than one line arrives as one block, not one
 command at a time. stcli stages it in the device's own configuration session,
@@ -184,13 +197,14 @@ then opens a dialog with the block on a Config tab and the device's diff on a
 Diff tab: `tab` switches, `y` commits, `n` aborts the session so nothing lands.
 A block holds configuration statements only; a line that would commit, save or
 run a command on its own is refused before anything is sent. On Arista EOS,
-Cisco IOS-XR, Junos and Nokia SR Linux; other platforms keep the one-command dialog.
+Cisco IOS-XR, Junos and Nokia SR Linux; other platforms use a batch.
 
 ## Configuration
 
 `~/.config/stcli/config.json` holds per-host SSH opt-ins, your own
-allow/ask/deny command rules, MCP servers, NetBox, key bindings, theme and
-accessibility settings, and the auto-update switch. `~/.ssh/config` is honored
+allow/ask/deny command rules, MCP servers, NetBox, key bindings, theme, colors
+and accessibility settings, read-only and paranoid defaults, and the update,
+crash-report, telemetry and suggestion switches. `~/.ssh/config` is honored
 for a documented subset. Both are in [docs/configuration.md](docs/configuration.md).
 
 ## Tricks
@@ -209,20 +223,27 @@ for a documented subset. Both are in [docs/configuration.md](docs/configuration.
   suggested next message.
 - **Show, don't type.** Send a screenshot, a device list spreadsheet or a vendor
   PDF with your question; see [Uploads](docs/reference.md#uploads).
-- **Keep typing.** Messages sent during a turn queue up; `ctrl+enter` jumps the
-  queue.
+- **Keep typing.** Messages sent during a turn queue up; `ctrl+enter`
+  interrupts the turn and sends now.
 - **Resume by prefix.** `stcli --resume 7f3a` is enough when the prefix is
   unique; `/sessions 3` resumes the third in the list.
 - **Teach it your platform.** Press `r` on unknown commands; `config.json`
   accumulates an `allow` list tuned to your gear.
 - **Deny the dangerous.** A `deny` rule refuses a command from the agent and
   from `!` alike, with no dialog.
+- **Bring your tools.** `/mcp add` connects your MCP servers, with browser
+  sign-in; every tool call asks. `/netbox connect` lets the agent read NetBox
+  and propose changesets you approve.
+- **Take the tour.** `/demo` walks through a hosted lab, read-only, with nothing
+  to set up.
+
+![Two Arista switches in one conversation, compared side by side](docs/assets/multi-device.png)
 
 ## Releases and verification
 
 Releases are tagged by UTC date, `vYYYY.MM.DD`, with `.2`, `.3` for further
-releases that day. Each ships seven archives, `checksums.txt`,
-`provenance.json`, which records the source commit and toolchain, and
+releases that day. Each ships seven archives, `checksums.txt` and its
+signature `checksums.txt.sig`, `provenance.json`, which records the source commit and toolchain, and
 `THIRD_PARTY_NOTICES.md`, the licenses of the open-source modules linked in.
 The releases page is the changelog.
 
@@ -233,12 +254,10 @@ The releases page is the changelog.
 | Windows | amd64, arm64 | unsigned; SmartScreen may warn on first run |
 | Android (Termux) | arm64 | unsigned |
 
-The installer verifies the SHA-256 before replacing anything. Checksums catch
-corrupt downloads; they are not a publisher signature. To verify by hand:
-
-```sh
-shasum -a 256 -c --ignore-missing checksums.txt
-```
+The installer verifies the SHA-256 before replacing anything. `checksums.txt`
+is signed with the key in [SECURITY.md](SECURITY.md#release-signing), and stcli
+updates itself only to releases that verify against it. To check a download by
+hand, see [Verify a download](docs/install.md#verify-a-download).
 
 ## Uninstall
 
@@ -256,7 +275,7 @@ goes with `brew uninstall stcli`. `rm -r
 ~/.config/stcli` (`$XDG_CONFIG_HOME/stcli` when that variable is set) removes
 credentials and the config file, and `rm -r ~/.local/state/stcli`
 (`$XDG_STATE_HOME/stcli`, or `%LOCALAPPDATA%\stcli` on Windows) removes the
-debug log and saved command output.
+debug log, saved command output and unsent reports.
 
 ## License
 
