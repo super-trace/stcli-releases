@@ -209,8 +209,9 @@ for a documented subset. Both are in [docs/configuration.md](docs/configuration.
   suggested next message.
 - **Show, don't type.** Send a screenshot, a device list spreadsheet or a vendor
   PDF with your question; see [Uploads](docs/reference.md#uploads).
-- **Keep typing.** Messages sent during a turn queue up; `ctrl+enter` jumps the
-  queue.
+- **Keep typing.** A message sent while stcli works steers it: the agent reads
+  it at its next step and adjusts what it is doing. `ctrl+enter` stops the
+  current work and sends your message instead.
 - **Resume by prefix.** `stcli --resume 7f3a` is enough when the prefix is
   unique; `/sessions 3` resumes the third in the list.
 - **Teach it your platform.** Press `r` on unknown commands; `config.json`
